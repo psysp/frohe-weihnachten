@@ -56,6 +56,8 @@ h1:has(+#names:not([hidden])){margin-bottom:.1em}
 @keyframes flyphone{from{transform:translate(720px,120px)}50%{transform:translate(1330px,62px)}to{transform:translate(1980px,100px)}}
 @keyframes bob{50%{transform:translateY(-9px) rotate(-2deg)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}.fly{transform:translate(1330px,62px)}.smoke{opacity:.4}}
+#music{position:absolute;z-index:4;left:14px;bottom:46px;height:44px;padding:0 16px 0 12px;display:flex;align-items:center;gap:7px;border:0;border-radius:22px;background:#c4212f;color:#fff;font:inherit;font-size:16px;cursor:pointer}
+#music[hidden]{display:none}#music[aria-pressed=true]{background:#23525c}#music:focus-visible{outline:3px solid #0c3a42;outline-offset:2px}
 #world{position:absolute;z-index:1;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;outline:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;opacity:0;transition:opacity 1s}
 #world:active{cursor:grabbing}#world:focus-visible{box-shadow:inset 0 0 0 4px #fffaf2}
 .deep{background:linear-gradient(#0c3a42 0,#175460 32%,#4d868c 45%,#dcaea9 60%)}.deep #world{opacity:1}
@@ -119,11 +121,13 @@ if(names.length){
 <g transform="translate(1428 628)"><g id="tree" role="button" tabindex="0" aria-label="Weihnachtsbaum funkeln lassen"></g></g>
 </svg>
 <canvas id="snow" aria-hidden="true"></canvas>
+<button id="music" type="button" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="6" cy="18" r="3.2" fill="currentColor"/><circle cx="17" cy="16" r="3.2" fill="currentColor"/></svg><span>Musik an</span></button>
 <div class="hint"><span class="h3"><span class="tip">Tippt</span> auf Baum und Rentiere oder <span class="turn">dreht</span> die Szene!</span><span class="h2"><span class="tip">Tippt</span> mal auf den Baum!</span></div>
 </main>
 
 <script type="module">
 if(document.getElementById('you').textContent==='dir'){for(const e of document.querySelectorAll('.tip'))e.textContent='Tipp';document.querySelector('.turn').textContent='dreh'}
+import('./music.js').then(m=>m.startMusic(document.getElementById('music')));
 const main=document.querySelector('main'),flat=async()=>{main.className='flat';(await import('./scene2d.js')).start2d()};
 try{const {start3d}=await import('./scene3d.js');start3d(document.getElementById('world'),flat);main.className='deep'}
 catch(e){console.warn('3D not available, showing the flat scene',e);flat()}
