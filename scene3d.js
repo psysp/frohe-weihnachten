@@ -156,25 +156,26 @@ const faceGeo = new T.PlaneGeometry(.96, 1.5, 24, 32), hatGeo = new T.CylinderGe
  const h = hatGeo.attributes.position; for (let i = 0; i < h.count; i++) {const u = h.getY(i) / .92 + .5; h.setX(i, h.getX(i) * (1 + .25 * sin(u * PI)) + u * u * .5); h.setY(i, h.getY(i) - u * u * .2)}}
 const headGeo = bake([part(ball, '#aeaca6', [0, 0, -.02], [0, 0, 0], [.42, .69, .34]), part(hatGeo, '#cf2233', [0, .9, 0], [0, 0, 0], [1, 1, .9]), part(new T.TorusGeometry(.4, .105, 8, 18), '#ffffff', [0, .5, .01], [PI / 2 + .06, 0, 0], [1.03, .9, 1]), part(ball, '#ffffff', [.52, 1.17, 0], [0, 0, 0], [.13, .13, .13])]);
 const floHead = s => {const g = new T.Group(), f = new T.Mesh(faceGeo, new T.MeshBasicMaterial({map: faceTex, transparent: true, alphaTest: .04, color: '#f6efe9', fog: false})); g.add(mesh(headGeo), f); g.scale.setScalar(s); return g};
-const santa = new T.Group(), santaHead = floHead(1), wave = new T.Group(); santa.position.set(2.75, 0, 5.1); wave.position.set(.42, 1.42, 0); santaHead.position.set(0, 2.32, .1); scene.add(santa);
+const santa = new T.Group(), santaHead = floHead(1), wave = new T.Group(); santa.position.set(0, .4, .1); santa.scale.setScalar(.74); wave.position.set(.42, 1.42, 0); santaHead.position.set(0, 2.32, .1);
 {const red = '#cf2233', fur = '#ffffff', black = '#231a1c';
  const coat = new T.LatheGeometry([[.62, .5], [.6, .7], [.55, 1], [.47, 1.3], [.32, 1.6], [.14, 1.72]].map(p => new T.Vector2(...p)), 16);
  santa.add(mesh(bake([part(coat, red, [0, 0, 0], [0, 0, 0], [1, 1, .85]), part(new T.TorusGeometry(.6, .09, 7, 18), fur, [0, .53, 0], [PI / 2, 0, 0], [1, .85, 1]), part(new T.TorusGeometry(.3, .1, 7, 16), fur, [0, 1.62, .02], [PI / 2, 0, 0]),
   part(new T.CylinderGeometry(.56, .585, .15, 16), black, [0, .97, 0], [0, 0, 0], [1.02, 1, .88]), part(box, '#f2c14e', [0, .97, .5], [0, 0, 0], [.24, .2, .05]), part(box, black, [0, .97, .53], [0, 0, 0], [.13, .1, .03]), part(box, fur, [0, 1.3, .42], [-.27, 0, 0], [.13, .52, .05]), part(box, fur, [0, .72, .5], [-.08, 0, 0], [.13, .36, .05]),
-  ...both(k => [limb([k * .24, .16, 0], [k * .24, .6, 0], .17, .19, black), part(ball, black, [k * .25, .11, .1], [0, 0, 0], [.18, .12, .29])]),
+  ...both(k => [limb([k * .24, .62, .2], [k * .27, .66, 1.05], .19, .16, red), limb([k * .27, .68, 1.05], [k * .27, .2, 1.17], .16, .15, black), part(ball, black, [k * .27, .12, 1.27], [0, 0, 0], [.17, .12, .27])]),
   limb([-.42, 1.42, 0], [-.72, 1.08, .12], .16, .15, red), limb([-.72, 1.08, .12], [-.52, .9, .42], .15, .14, red), part(ball, fur, [-.52, .9, .42], [0, 0, 0], [.17, .17, .17]), part(ball, '#23705c', [-.44, .86, .54], [0, 0, 0], [.13, .13, .13])])), santaHead, wave);
  wave.add(mesh(bake([limb([0, 0, 0], [.42, .22, .08], .16, .15, red), limb([.42, .22, .08], [.6, .72, .16], .15, .13, red), part(ball, fur, [.61, .76, .17], [0, 0, 0], [.17, .13, .17]), part(ball, '#23705c', [.64, .95, .18], [0, 0, -.15], [.15, .19, .1]), part(ball, '#23705c', [.5, .92, .2], [0, 0, .7], [.06, .12, .06])])))}
-let santaHop = 0;
+santa.traverse(m => m.castShadow = false); let santaHop = 0, look = 0;
 
 /* Sleigh team */
 const sleigh = new T.Group(); scene.add(sleigh);
 sleigh.add(mesh(bake([part(box, '#c4212f', [0, .5, 0], [0, 0, 0], [.95, .42, 1.35]), part(box, '#a81a28', [0, .86, -.62], [-.2, 0, 0], [.95, .75, .14]), part(new T.CylinderGeometry(.27, .27, .95, 12), '#c4212f', [0, .62, .7], [0, 0, PI / 2]), part(box, '#f2c14e', [0, .73, .02], [0, 0, 0], [1, .06, 1.3]),
- ...both(s => [limb([s * .42, .08, -.85], [s * .42, .08, .8], .045, .045, '#f2c14e'), limb([s * .42, .08, .8], [s * .42, .4, 1.12], .045, .03, '#f2c14e'), limb([s * .42, .08, -.4], [s * .42, .35, -.4], .035, .035, '#f2c14e'), limb([s * .42, .08, .4], [s * .42, .35, .4], .035, .035, '#f2c14e'), part(ball, '#c4212f', [s * .3, 1.05, .15], [.5, 0, 0], [.1, .12, .25]), part(ball, '#ffffff', [s * .3, .98, .36], [0, 0, 0], [.09, .09, .09])]),
- part(ball, '#8a5a38', [0, 1.05, -.42], [0, 0, 0], [.4, .42, .27]), part(ball, '#d42535', [0, 1, .02], [0, 0, 0], [.32, .38, .3])]), false));
-const pilot = floHead(.62); pilot.position.set(0, 1.72, .08); sleigh.add(pilot); sleigh.scale.setScalar(.8);
-const team = [0, 1, 2].map(i => {const d = deer(i === 2 ? rudolph : brown, .55); d.o.traverse(m => m.castShadow = false); scene.add(d.o); return d});
+ ...both(s => [limb([s * .42, .08, -.85], [s * .42, .08, .8], .045, .045, '#f2c14e'), limb([s * .42, .08, .8], [s * .42, .4, 1.12], .045, .03, '#f2c14e'), limb([s * .42, .08, -.4], [s * .42, .35, -.4], .035, .035, '#f2c14e'), limb([s * .42, .08, .4], [s * .42, .35, .4], .035, .035, '#f2c14e')]),
+ part(ball, '#8a5a38', [0, 1.1, -.62], [0, 0, 0], [.43, .5, .3])]), false));
+sleigh.add(santa);
+const team = [0, 1, 2].map(i => {const d = deer(i === 2 ? rudolph : brown, .65); d.o.traverse(m => m.castShadow = false); scene.add(d.o); return d});
 const rein = new T.Line(new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(new Float32Array(12), 3)), new T.LineBasicMaterial({color: '#7a2a1f'})); rein.frustumCulled = false; scene.add(rein);
-const flight = (o, a) => {const x = sin(a) * 6.3, z = cos(a) * 6.3; o.position.set(x, 7 - z * .16 + sin(a * 3) * .25, z); o.rotation.set(-cos(a * 3) * .1, a + PI / 2, -.2, 'YXZ')};
+let reach = 6.3; /* half width of the flight path, narrower on phones so that the sleigh stays in view */
+const flight = (o, a) => {const z = cos(a) * 6.3; o.position.set(sin(a) * reach, 6.2 - z * .16 + sin(a * 3) * .2, z); o.rotation.set(-cos(a * 3) * .08, Math.atan2(cos(a) * reach, -sin(a) * 6.3), -.14, 'YXZ')};
 
 /* Particles: snow, sleigh dust, sparks */
 const cloud = (n, size, opt) => {const g = new T.BufferGeometry(), p = new Float32Array(n * 3).fill(-99), c = new Float32Array(n * 3); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('color', new T.BufferAttribute(c, 3));
@@ -191,7 +192,7 @@ const text = document.querySelector('header');
 let W = 0, H = 0, dist = 30, dpr = min(devicePixelRatio || 1, 2);
 const size = () => {const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; W = w; H = h;
  gl.setPixelRatio(dpr); gl.setSize(w, h, false); cam.aspect = w / h;
- const top = min(.52, (text.offsetTop + text.offsetHeight) / h + .015), span = max(14.6, 9 / cam.aspect, 8.9 / (.85 - top)); dist = span / 2 / Math.tan(PI / 12);
+ const top = min(.52, (text.offsetTop + text.offsetHeight) / h + .015), span = max(14.6, 9 / cam.aspect, 9.5 / (.85 - top)); reach = clamp(span * cam.aspect * .46, 3.9, 6.3); dist = span / 2 / Math.tan(PI / 12);
  const far = dist + 53, wide = 2 * Math.tan(PI / 12), e = Math.atan((.85 - 2 / span - top - 2.5 / far / wide) * wide) - .07; sky.position.y = min(0, 2 + .07 * dist + far * Math.tan(e) - 12.6);
  cam.setViewOffset(w, h, 0, -(.85 - .5 - 2 / span) * h, w, h);
  scene.fog.near = dist + 6; scene.fog.far = dist + 88; if (calm.matches) frame(performance.now())};
@@ -202,7 +203,7 @@ const ray = new T.Raycaster(), hitTree = new T.Mesh(new T.CylinderGeometry(.6, 2
 const burst = () => {if (calm.matches) return; party = 2.8; for (let i = 0; i < 210; i++) {const a = R(0, TAU), v = R(.6, 3.6); emit(sparks, star.position, [sin(a) * v, R(-.5, 4.6), cos(a) * v], R(1.1, 2.4), bulbC[i % 4])}};
 const tap = e => {const b = canvas.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((e.clientX - b.x) / b.width * 2 - 1, 1 - (e.clientY - b.y) / b.height * 2), cam);
  const all = [...walkers, ...grazers, ...team], near = all.map(d => [d, ray.intersectObject(d.o, true)[0]?.distance ?? 1e9]).sort((a, b) => a[1] - b[1])[0], t = ray.intersectObject(hitTree)[0]?.distance ?? 1e9;
- const me = min(...[santa, sleigh].map(o => ray.intersectObject(o, true)[0]?.distance ?? 1e9));
+ const me = min(...[ray.intersectObject(sleigh, true)[0]?.distance ?? 1e9]);
  if (me < 1e9 && me < near[1] && me < t) santaHop = 1; else if (near[1] < t) near[0].hop = 1; else if (t < 1e9) burst()};
 canvas.addEventListener('pointerdown', e => {if (e.isPrimary) {down = {x: e.clientX, y: e.clientY, g: goal, moved: 0}; canvas.setPointerCapture(e.pointerId)}});
 canvas.addEventListener('pointermove', e => {if (!down || !e.isPrimary) return; const dx = e.clientX - down.x; down.moved = max(down.moved, Math.hypot(dx, e.clientY - down.y)); if (down.moved > 7) {goal = clamp(down.g - dx / min(W, 700) * 1.9, -.85, .85); if (calm.matches) {yaw = goal; frame(performance.now())}}});
@@ -234,14 +235,14 @@ function frame(now) {
 
  /* The sleigh circles above */
  const f = 2.75 + t * .3, q = rein.geometry.attributes.position; flight(sleigh, f); q.setXYZ(0, sleigh.position.x, sleigh.position.y + .55, sleigh.position.z);
- team.forEach((d, i) => {const h = d.hop ? abs(sin(d.hop * TAU)) : 0; flight(d.o, f + .27 + i * .17); d.o.position.y += .12 + sin(t * 5 + i) * .06 + h * .5; d.legs.forEach((l, j) => l.rotation.x = (j < 2 ? -.75 : .75) + sin(t * 8 + i * 1.3 + (j < 2 ? 0 : 1)) * .5); q.setXYZ(i + 1, d.o.position.x, d.o.position.y + .62, d.o.position.z)}); q.needsUpdate = true;
+ team.forEach((d, i) => {const h = d.hop ? abs(sin(d.hop * TAU)) : 0; flight(d.o, f + .36 + i * .2); d.o.position.y += .12 + sin(t * 5 + i) * .06 + h * .5; d.legs.forEach((l, j) => l.rotation.x = (j < 2 ? -.75 : .75) + sin(t * 8 + i * 1.3 + (j < 2 ? 0 : 1)) * .5); q.setXYZ(i + 1, d.o.position.x, d.o.position.y + .62, d.o.position.z)}); q.needsUpdate = true;
  if (s && Math.random() < s * 42) emit(dust, v3.copy(sleigh.position).add(V(R(-.3, .3), R(0, .3), R(-.3, .3))), [R(-.2, .2), R(-.1, .3), R(-.2, .2)], R(1, 2.3), bulbC[0]);
  if (s) {run(dust, s, .35); run(sparks, s, 3.4)}
 
- /* Flo waves and looks at the viewer; in the sleigh as far as the neck allows */
- santaHop = max(0, santaHop - s * .9); santa.position.y = santaHop ? abs(sin(santaHop * TAU)) * .8 : 0;
- santa.rotation.y = Math.atan2(cam.position.x - 2.75, cam.position.z - 5.1) + sin(t * .7) * .1; wave.rotation.z = sin(t * (santaHop ? 11 : 4.6)) * .24 + .06; santaHead.rotation.z = sin(t * 1.5) * .07;
- {const a = Math.atan2(cam.position.x - sleigh.position.x, cam.position.z - sleigh.position.z) - sleigh.rotation.y; pilot.rotation.y = clamp(Math.atan2(sin(a), cos(a)), -1.35, 1.35)}
+ /* Flo rides the sleigh, waves and looks at the viewer */
+ santaHop = max(0, santaHop - s * .9); santa.position.y = .4 + (santaHop ? abs(sin(santaHop * TAU)) * .6 : 0);
+ wave.rotation.z = sin(t * (santaHop ? 11 : 4.6)) * .24 + .06; santaHead.rotation.z = sin(t * 1.5) * .07;
+ {const a = Math.atan2(cam.position.x - sleigh.position.x, cam.position.z - sleigh.position.z) - sleigh.rotation.y; look += (clamp(Math.atan2(sin(a), cos(a)), -2, 2) - look) * (s ? min(1, s * 4) : 1); santa.rotation.y = look * .3; santaHead.rotation.y = look * .7}
 
  smoke.forEach(m => {const u = (t * .16 + m.userData.o) % 1; m.position.set(.8 + u * u * .9, 3.5 + u * 2.6, -.4); m.scale.setScalar(.5 + u * 1.6); m.material.opacity = .75 * min(1, u * 6) * (1 - u)});
  stars.forEach((p, i) => p.material.opacity = .55 + .4 * sin(t * (1 + i * .35) + i * 2));
