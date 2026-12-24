@@ -1,5 +1,5 @@
 /* The flat scene: shown only where WebGL is missing */
-export function start2d() {
+export function start2d(duo) {
 const $=i=>document.getElementById(i), calm=matchMedia('(prefers-reduced-motion:reduce)');
 
 /* Mountains: x, top, half width */
@@ -41,7 +41,7 @@ $('herd').innerHTML=place(1218,592,.72,0,B,'d2')+place(1130,634,1,0,A,'d1')+plac
 const S='#123f49',sil=[S,S,S,S,'#d9202f',0];
 $('sleigh').innerHTML=`<path d="M-160-4Q-60-22 100-14" fill="none" stroke="${S}" stroke-width="2"/>`
  +[-58,8,74].map((x,i)=>`<g transform="translate(${x} 20) scale(.34)">${deer(i<2?[S,S,S,S,S,0]:sil,1)}</g>`).join('')
- +`<g transform="translate(-160 0)" fill="${S}"><path d="M-46-24Q-34-26-32-8Q0-2 14-14Q26-22 30-10Q26 14 6 16H-24Q-44 12-46-24Z"/><path d="M-44 27H18Q36 26 34 14M-22 16v11M6 16v11" fill="none" stroke="${S}" stroke-width="4" stroke-linecap="round"/><circle cx="-24" cy="-16" r="15"/><path d="M-10-4Q-8-30 6-30Q20-28 20-6Z" fill="#c4212f"/><g transform="translate(6 18) scale(.42)"><g class="nick"><image href="flo.webp" x="-42" y="-252" width="84" height="131"/><path d="M-39-228Q-38-292 26-300Q52-296 58-268Q40-280 34-262Q40-246 39-228Z" fill="#cf2233"/><circle cx="58" cy="-262" r="12" fill="#fff"/><rect x="-48" y="-238" width="96" height="19" rx="9.5" fill="#fff"/></g></g></g>`;
+ +`<g transform="translate(-160 0)" fill="${S}"><path d="M-46-24Q-34-26-32-8Q0-2 14-14Q26-22 30-10Q26 14 6 16H-24Q-44 12-46-24Z"/><path d="M-44 27H18Q36 26 34 14M-22 16v11M6 16v11" fill="none" stroke="${S}" stroke-width="4" stroke-linecap="round"/><circle cx="-24" cy="-16" r="15"/><path d="M-10-4Q-8-30 6-30Q20-28 20-6Z" fill="#c4212f"/>${duo?`<g transform="translate(-26 18) scale(.42)"><g class="nick"><image href="anke.webp" x="-42" y="-252" width="84" height="131"/><path d="M-39-228Q-38-292 26-300Q52-296 58-268Q40-280 34-262Q40-246 39-228Z" fill="#cf2233"/><circle cx="58" cy="-262" r="12" fill="#fff"/><rect x="-48" y="-238" width="96" height="19" rx="9.5" fill="#fff"/></g></g>`:''}<g transform="translate(6 18) scale(.42)"><g class="nick"><image href="flo.webp" x="-42" y="-252" width="84" height="131"/><path d="M-39-228Q-38-292 26-300Q52-296 58-268Q40-280 34-262Q40-246 39-228Z" fill="#cf2233"/><circle cx="58" cy="-262" r="12" fill="#fff"/><rect x="-48" y="-238" width="96" height="19" rx="9.5" fill="#fff"/></g></g></g>`;
 
 /* Christmas tree */
 const tiers=[[-200,-36,128],[-275,-122,102],[-340,-205,76],[-394,-282,50]],col=['#ffe08a','#ff6b6b','#fff','#8fe3ff'];
