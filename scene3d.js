@@ -164,7 +164,7 @@ const santa = new T.Group(), santaHead = floHead(1), wave = new T.Group(); santa
   ...both(k => [limb([k * .24, .62, .2], [k * .27, .66, 1.05], .19, .16, red), limb([k * .27, .68, 1.05], [k * .27, .2, 1.17], .16, .15, black), part(ball, black, [k * .27, .12, 1.27], [0, 0, 0], [.17, .12, .27])]),
   limb([-.42, 1.42, 0], [-.72, 1.08, .12], .16, .15, red), limb([-.72, 1.08, .12], [-.52, .9, .42], .15, .14, red), part(ball, fur, [-.52, .9, .42], [0, 0, 0], [.17, .17, .17]), part(ball, '#23705c', [-.44, .86, .54], [0, 0, 0], [.13, .13, .13])])), santaHead, wave);
  wave.add(mesh(bake([limb([0, 0, 0], [.42, .22, .08], .16, .15, red), limb([.42, .22, .08], [.6, .72, .16], .15, .13, red), part(ball, fur, [.61, .76, .17], [0, 0, 0], [.17, .13, .17]), part(ball, '#23705c', [.64, .95, .18], [0, 0, -.15], [.15, .19, .1]), part(ball, '#23705c', [.5, .92, .2], [0, 0, .7], [.06, .12, .06])])))}
-santa.traverse(m => m.castShadow = false); let santaHop = 0, look = 0;
+santa.traverse(m => m.castShadow = false); let t = 0, santaHop = 0, look = 0, wobble = 0, fall = null;
 
 /* Sleigh team */
 const sleigh = new T.Group(); scene.add(sleigh);
@@ -174,18 +174,43 @@ sleigh.add(mesh(bake([part(box, '#c4212f', [0, .5, 0], [0, 0, 0], [.95, .42, 1.3
 sleigh.add(santa);
 const team = [0, 1, 2].map(i => {const d = deer(i === 2 ? rudolph : brown, .65); d.o.traverse(m => m.castShadow = false); scene.add(d.o); return d});
 const rein = new T.Line(new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(new Float32Array(12), 3)), new T.LineBasicMaterial({color: '#7a2a1f'})); rein.frustumCulled = false; scene.add(rein);
-let reach = 6.3; /* half width of the flight path, narrower on phones so that the sleigh stays in view */
-const flight = (o, a) => {const z = cos(a) * 6.3; o.position.set(sin(a) * reach, 6.2 - z * .16 + sin(a * 3) * .2, z); o.rotation.set(-cos(a * 3) * .08, Math.atan2(cos(a) * reach, -sin(a) * 6.3), -.14, 'YXZ')};
+let fly = 0, dodge = 0, reach = 6.3; /* half width of the flight path, narrower on phones so that the sleigh stays in view */
+const flight = (o, a) => {const z = cos(a) * 6.3; o.position.set(sin(a) * reach, 6.2 - z * .16 + sin(a * 3) * .2 + sin(t * 2.2 + a * 2) * dodge, z); o.rotation.set(-cos(a * 3) * .08, Math.atan2(cos(a) * reach, -sin(a) * 6.3), -.14, 'YXZ')};
 
 /* Particles: snow, sleigh dust, sparks */
 const cloud = (n, size, opt) => {const g = new T.BufferGeometry(), p = new Float32Array(n * 3).fill(-99), c = new Float32Array(n * 3); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('color', new T.BufferAttribute(c, 3));
  const o = new T.Points(g, new T.PointsMaterial({map: flakeTex, size, transparent: true, depthWrite: false, vertexColors: true, fog: false, ...opt})); o.frustumCulled = false; scene.add(o); return {p, c, g, n, i: 0, d: Array.from({length: n}, () => ({l: 0, x: 0, y: 0, z: 0, r: 1, g: 1, b: 1}))}};
 const snow = [[430, .13], [190, .22]].map(([n, s]) => {const c = cloud(n, s, {opacity: .92}); c.c.fill(1); c.d.forEach((d, i) => {c.p.set([R(-15, 15), R(0, 15), R(-14, 20)], i * 3); d.y = R(.7, 1.5); d.x = R(0, 6)}); return c});
-const dust = cloud(120, .17, {blending: T.AdditiveBlending}), sparks = cloud(420, .24, {blending: T.AdditiveBlending});
+const dust = cloud(120, .17, {blending: T.AdditiveBlending}), sparks = cloud(420, .24, {blending: T.AdditiveBlending}), flurry = cloud(260, .3, {});
 const emit = (c, pos, v, l, k) => {const i = c.i++ % c.n; c.p.set([pos.x, pos.y, pos.z], i * 3); Object.assign(c.d[i], {x: v[0], y: v[1], z: v[2], l, m: l, r: k.r, g: k.g, b: k.b})};
 const run = (c, s, grav) => {for (let i = 0; i < c.n; i++) {const d = c.d[i], j = i * 3; if (d.l <= 0) {c.p[j + 1] = -99; continue}
-  d.l -= s; d.y -= grav * s; c.p[j] += d.x * s; c.p[j + 1] += d.y * s; c.p[j + 2] += d.z * s; const f = min(1, max(0, d.l / d.m) * 1.6); c.c[j] = d.r * f; c.c[j + 1] = d.g * f; c.c[j + 2] = d.b * f}
+  d.l -= s; d.y -= grav * s; c.p[j] += d.x * s; c.p[j + 1] += d.y * s; c.p[j + 2] += d.z * s; const f = c === flurry ? 1 : min(1, max(0, d.l / d.m) * 1.6); c.c[j] = d.r * f; c.c[j + 1] = d.g * f; c.c[j + 2] = d.b * f}
  c.g.attributes.position.needsUpdate = c.g.attributes.color.needsUpdate = true};
+
+/* Snowball game: a tap throws a ball at the depth of the sleigh, so moving targets need some lead */
+const game = {on: false, falls: 0, play(v) {game.on = v; game.falls = 0; goal = 0; down = null}, onHit: null, onTick: null, onFlo: null};
+const sound = k => dispatchEvent(new CustomEvent('ton', {detail: k})), white = new T.Color('#ffffff'), FLIGHT = .42;
+const balls = [...Array(9)].map(() => {const m = new T.Mesh(new T.IcosahedronGeometry(.2, 2), new T.MeshLambertMaterial({color: '#ffffff', emissive: '#8fa9b5', fog: false})); m.visible = false; scene.add(m); return {m, u: 9, a: V(0, 0, 0), b: V(0, 0, 0), p: V(0, 0, 0)}});
+const chest = V(0, 0, 0), dir = V(0, 0, 0), seg = new T.Line3(), near3 = V(0, 0, 0), ghost = new T.Object3D(); let nextThrow = 0;
+const puff = (p, n, v) => {for (let i = 0; i < n; i++) {const a = R(0, TAU), w = R(.2, v); emit(flurry, p, [sin(a) * w, R(-.3, v), cos(a) * w], R(.5, 1.1), white)}};
+const hurl = target => {const b = balls.find(b => !b.m.visible); if (!b) return; cam.getWorldDirection(dir); b.a.copy(cam.position).addScaledVector(dir, 4).add(V(0, -1.3, 0)); b.b.copy(target); b.p.copy(b.a); b.u = 0; b.m.visible = true; sound('wurf')};
+const throwAt = e => {if (t < nextThrow) return; nextThrow = t + .17; const b = canvas.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((e.clientX - b.x) / b.width * 2 - 1, 1 - (e.clientY - b.y) / b.height * 2), cam);
+ cam.getWorldDirection(dir); const depth = near3.copy(sleigh.position).sub(cam.position).dot(dir); hurl(near3.copy(cam.position).addScaledVector(ray.ray.direction, depth / ray.ray.direction.dot(dir)))};
+const pace3 = () => game.on ? .4 + min(game.falls, 6) * .05 : .3;
+/* Keys cannot aim, so they throw to where the sleigh will be */
+const throwKey = () => {if (t < nextThrow) return; nextThrow = t + .6; flight(ghost, 2.75 + fly + pace3() * FLIGHT); hurl(ghost.position.add(V(0, 1.9, 0)))};
+const seat = () => {sleigh.add(santa); santa.position.set(0, .4, .1); santa.rotation.set(0, 0, 0); santa.scale.setScalar(.74); fall = null; santaHop = 1};
+const snowballs = s => {
+ if (!fall) santa.localToWorld(chest.set(0, 1.9, 0));
+ for (const b of balls) {if (!b.m.visible) continue; b.u += s / FLIGHT; seg.start.copy(b.p); b.p.lerpVectors(b.a, b.b, b.u); b.p.y += b.u < 1 ? 3 * b.u * (1 - b.u) : -(b.u - 1) * 3; seg.end.copy(b.p); b.m.position.copy(b.p);
+  if (!fall && game.on && b.u > .5 && seg.closestPointToPoint(chest, true, near3).distanceTo(chest) < 1.15) {b.m.visible = false; puff(near3, 26, 2.4); wobble = 1; sound('treffer');
+   if (game.onHit?.()) {game.falls++; sound('sturz'); scene.attach(santa); fall = {v: V(-santa.position.x * .12, 4.6, 0), l: 0, r: 0}}}
+  else if (b.u > 1.5 || b.p.y < 0) {b.m.visible = false; puff(b.p, 7, 1)}}
+ if (fall) {
+  if (!fall.l) {fall.v.y -= 9 * s; santa.position.addScaledVector(fall.v, s); fall.r = min(PI, fall.r + s * 3); santa.rotation.set(fall.r, santa.rotation.y, 0);
+   const g = groundY(santa.position.x, santa.position.z); if (santa.position.y < g + 1.1 && fall.v.y < 0) {santa.position.y = g + 1.1; santa.rotation.x = PI; fall.l = .01; puff(near3.copy(santa.position).setY(g + .2), 70, 3.4); sound('plumps')}}
+  else {fall.l += s; santa.rotation.z = sin(fall.l * 16) * .13; if (fall.l > 1.7) {puff(santa.position, 24, 2); seat()}}}
+ wobble = max(0, wobble - s * 1.4)};
 
 /* Camera: fits the walking circle on any screen, tree foot at 85% of the height, star, sleigh and moon below the text */
 const text = document.querySelector('header');
@@ -204,15 +229,15 @@ const burst = () => {if (calm.matches) return; party = 2.8; for (let i = 0; i < 
 const tap = e => {const b = canvas.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((e.clientX - b.x) / b.width * 2 - 1, 1 - (e.clientY - b.y) / b.height * 2), cam);
  const all = [...walkers, ...grazers, ...team], near = all.map(d => [d, ray.intersectObject(d.o, true)[0]?.distance ?? 1e9]).sort((a, b) => a[1] - b[1])[0], t = ray.intersectObject(hitTree)[0]?.distance ?? 1e9;
  const me = min(...[ray.intersectObject(sleigh, true)[0]?.distance ?? 1e9]);
- if (me < 1e9 && me < near[1] && me < t) santaHop = 1; else if (near[1] < t) near[0].hop = 1; else if (t < 1e9) burst()};
-canvas.addEventListener('pointerdown', e => {if (e.isPrimary) {down = {x: e.clientX, y: e.clientY, g: goal, moved: 0}; canvas.setPointerCapture(e.pointerId)}});
+ if (me < 1e9 && me < near[1] && me < t) {santaHop = 1; game.onFlo?.()} else if (near[1] < t) near[0].hop = 1; else if (t < 1e9) burst()};
+canvas.addEventListener('pointerdown', e => {if (game.on) return throwAt(e); if (e.isPrimary) {down = {x: e.clientX, y: e.clientY, g: goal, moved: 0}; canvas.setPointerCapture(e.pointerId)}});
 canvas.addEventListener('pointermove', e => {if (!down || !e.isPrimary) return; const dx = e.clientX - down.x; down.moved = max(down.moved, Math.hypot(dx, e.clientY - down.y)); if (down.moved > 7) {goal = clamp(down.g - dx / min(W, 700) * 1.9, -.85, .85); if (calm.matches) {yaw = goal; frame(performance.now())}}});
 canvas.addEventListener('pointerup', e => {if (down && down.moved <= 7) tap(e); down = null});
 canvas.addEventListener('pointercancel', () => down = null);
-canvas.addEventListener('keydown', e => {const k = e.key; if (k === 'Enter' || k === ' ') burst(); else if (k === 'ArrowLeft' || k === 'ArrowRight') {goal = clamp(goal + (k === 'ArrowLeft' ? -.2 : .2), -.85, .85); if (calm.matches) {yaw = goal; frame(performance.now())}} else return; e.preventDefault()});
+canvas.addEventListener('keydown', e => {const k = e.key; if (k === 'Enter' || k === ' ') game.on ? throwKey() : burst(); else if (k === 'ArrowLeft' || k === 'ArrowRight') {goal = clamp(goal + (k === 'ArrowLeft' ? -.2 : .2), -.85, .85); if (calm.matches) {yaw = goal; frame(performance.now())}} else return; e.preventDefault()});
 
 /* One frame */
-const tmp = new T.Color(), v3 = V(0, 0, 0); let t = 0, last = 0, spin = 0, slow = 0, count = 0;
+const tmp = new T.Color(), v3 = V(0, 0, 0); let last = 0, spin = 0, slow = 0, count = 0;
 function frame(now) {
  const raw = (now - last) / 1000, s = calm.matches ? 0 : clamp(raw, 0, .05); last = now; t += s;
  /* Slow phones get fewer pixels first, then no shadows */
@@ -234,15 +259,15 @@ function frame(now) {
  [...walkers, ...grazers, ...team].forEach(d => {d.tail.rotation.z = sin(t * 7 + d.p) * .35; d.hop = max(0, d.hop - s * 1.15); const h = d.hop ? abs(sin(d.hop * TAU)) : 0; d.o.position.y += h * .9 - (d.lift || 0); d.lift = grazers.includes(d) ? h * .9 : 0});
 
  /* The sleigh circles above */
- const f = 2.75 + t * .3, q = rein.geometry.attributes.position; flight(sleigh, f); q.setXYZ(0, sleigh.position.x, sleigh.position.y + .55, sleigh.position.z);
+ fly += s * pace3(); dodge += ((game.on ? .42 : 0) - dodge) * min(1, s * 2); const f = 2.75 + fly, q = rein.geometry.attributes.position; flight(sleigh, f); q.setXYZ(0, sleigh.position.x, sleigh.position.y + .55, sleigh.position.z);
  team.forEach((d, i) => {const h = d.hop ? abs(sin(d.hop * TAU)) : 0; flight(d.o, f + .36 + i * .2); d.o.position.y += .12 + sin(t * 5 + i) * .06 + h * .5; d.legs.forEach((l, j) => l.rotation.x = (j < 2 ? -.75 : .75) + sin(t * 8 + i * 1.3 + (j < 2 ? 0 : 1)) * .5); q.setXYZ(i + 1, d.o.position.x, d.o.position.y + .62, d.o.position.z)}); q.needsUpdate = true;
  if (s && Math.random() < s * 42) emit(dust, v3.copy(sleigh.position).add(V(R(-.3, .3), R(0, .3), R(-.3, .3))), [R(-.2, .2), R(-.1, .3), R(-.2, .2)], R(1, 2.3), bulbC[0]);
- if (s) {run(dust, s, .35); run(sparks, s, 3.4)}
+ if (s) {run(dust, s, .35); run(sparks, s, 3.4); run(flurry, s, 4); snowballs(s); game.onTick?.(s)}
 
  /* Flo rides the sleigh, waves and looks at the viewer */
- santaHop = max(0, santaHop - s * .9); santa.position.y = .4 + (santaHop ? abs(sin(santaHop * TAU)) * .6 : 0);
+ santaHop = max(0, santaHop - s * .9); if (!fall) santa.position.y = .4 + (santaHop ? abs(sin(santaHop * TAU)) * .6 : 0);
  wave.rotation.z = sin(t * (santaHop ? 11 : 4.6)) * .24 + .06; santaHead.rotation.z = sin(t * 1.5) * .07;
- {const a = Math.atan2(cam.position.x - sleigh.position.x, cam.position.z - sleigh.position.z) - sleigh.rotation.y; look += (clamp(Math.atan2(sin(a), cos(a)), -2, 2) - look) * (s ? min(1, s * 4) : 1); santa.rotation.y = look * .3; santaHead.rotation.y = look * .7}
+ {const a = Math.atan2(cam.position.x - sleigh.position.x, cam.position.z - sleigh.position.z) - sleigh.rotation.y; look += (clamp(Math.atan2(sin(a), cos(a)), -2, 2) - look) * (s ? min(1, s * 4) : 1); if (!fall) santa.rotation.set(0, look * .3, sin(wobble * 22) * wobble * .45); santaHead.rotation.y = look * .7}
 
  smoke.forEach(m => {const u = (t * .16 + m.userData.o) % 1; m.position.set(.8 + u * u * .9, 3.5 + u * 2.6, -.4); m.scale.setScalar(.5 + u * 1.6); m.material.opacity = .75 * min(1, u * 6) * (1 - u)});
  stars.forEach((p, i) => p.material.opacity = .55 + .4 * sin(t * (1 + i * .35) + i * 2));
@@ -253,4 +278,5 @@ let raf = 0, dead = false; const loop = n => {if (dead) return; frame(n); raf = 
 const go = () => {cancelAnimationFrame(raf); last = performance.now(); if (calm.matches) frame(last); else raf = requestAnimationFrame(loop)};
 const ro = new ResizeObserver(size); ro.observe(canvas); ro.observe(text); size(); go(); calm.addEventListener('change', go);
 canvas.addEventListener('webglcontextlost', () => {dead = true; cancelAnimationFrame(raf); ro.disconnect(); onLost()}, {once: true});
+return calm.matches ? null : game;
 }

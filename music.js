@@ -64,5 +64,10 @@ export function startMusic(button) {
  addEventListener('pointerup', first, true); addEventListener('keydown', first, true);
  button.addEventListener('click', () => {set(!on); try {localStorage.setItem('musik', on ? 'an' : 'aus')} catch {}});
  document.addEventListener('visibilitychange', () => {if (ctx && on) document.hidden ? ctx.suspend() : ctx.resume()});
+ /* Sounds of the snowball game; silent while the music is off */
+ const sweep = (a, b, len, v, type = 'sine') => {const n = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(a, n); o.frequency.exponentialRampToValueAtTime(b, n + len); g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.0005, n + len); o.connect(g); g.connect(out); o.start(n); o.stop(n + len)};
+ addEventListener('ton', e => {if (!on || ctx?.state !== 'running') return; const k = e.detail;
+  if (k === 'wurf') sweep(320, 720, .13, .09); if (k === 'treffer') {sweep(210, 60, .16, .5); play([0, 'jingle', 0, .3], ctx.currentTime); play([0, 'top', 84, .3], ctx.currentTime + .03)}
+  if (k === 'sturz') sweep(1100, 170, 1.1, .16, 'triangle'); if (k === 'plumps') sweep(130, 38, .3, .8)});
  show(); button.hidden = false;
 }
