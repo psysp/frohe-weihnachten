@@ -83,7 +83,7 @@ main:not(.flat)>:is(#scene,#snow){display:none}.flat>#world,.flat .h3,.deep .h2,
 <header>
 <h1>Frohe Weihnachten</h1>
 <p id="names" hidden></p>
-<p>Ich wünsche <span id="you">euch allen</span> frohe Weihnachten, eine gute, erholsame Zeit, viel leckeres Essen und Entspannung.</p>
+<p>Ich wünsche <span id="you">euch</span> frohe Weihnachten, eine ruhige Zeit und schöne Feiertage mit <span id="dear">euren</span> Liebsten. Und natürlich viel leckeres Essen.</p>
 <p class="sign"><span id="your">Euer</span> Flo</p>
 </header>
 <script>
@@ -94,7 +94,7 @@ if(names.length){
  const $=i=>document.getElementById(i),n=names.length,hi=/^(liebe[rs]?|hallo|hi|hey)\s+/i,bare=names[0].replace(hi,''),group=n>1||/^(familie|fam\.|team|ihr)\s|\s(und|&|\+)\s/i.test(bare);
  const list=n>1?names.slice(0,-1).join(', ')+' und '+names[n-1]:names[0];
  $('names').textContent=list;$('names').hidden=false;if(list.length>34)$('names').className='long';
- $('you').textContent=!group?'dir':n>2?'euch allen':'euch';$('your').textContent=group?'Euer':'Dein';
+ if(!group){$('you').textContent='dir';$('dear').textContent='deinen';$('your').textContent='Dein'}
  document.title='Frohe Weihnachten, '+list.replace(hi,'');
 }
 }
