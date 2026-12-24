@@ -6,7 +6,7 @@ export function startGame(world) {
  const best = v => {try {if (v !== undefined) localStorage.setItem('rekord', v); return +localStorage.getItem('rekord') || 0} catch {return 0}};
  const hud = () => {const text = `${Math.ceil(left)}|${hits}|${falls}`; if (text === shown) return; shown = text;
   $('time').textContent = Math.ceil(left); $('hits').textContent = hits; $('pips').innerHTML = Array.from({length: NEED}, (_, i) => `<i${i < hits % NEED ? ' class="on"' : ''}></i>`).join('')};
- const begin = () => {on = true; left = TIME; hits = falls = 0; hud(); end.hidden = true; play.hidden = false; label.textContent = 'Beenden'; main.classList.add('game'); world.play(true); $('world').focus({preventScroll: true})};
+ const begin = () => {on = true; left = TIME; hits = falls = 0; hud(); end.hidden = true; play.hidden = false; label.textContent = 'Beenden'; main.classList.add('game'); world.play(true); try {window.goatcounter?.count?.({path: 'Spiel: ' + (window.goatcounter.path.slice(1) || 'ohne Namen'), title: 'Schneeballschlacht gestartet', event: true})} catch {} $('world').focus({preventScroll: true})};
  const stop = () => {on = false; end.hidden = true; label.textContent = 'Flo abwerfen'; main.classList.remove('game'); world.play(false)};
  const finish = () => {const old = best(); stop(); if (hits > old) best(hits);
   $('result').textContent = `${hits} Treffer, ${falls === 0 ? 'aber Flo sitzt noch fest im Schlitten.' : falls === 1 ? 'einmal vom Schlitten geholt!' : falls + '-mal vom Schlitten geholt!'}`;

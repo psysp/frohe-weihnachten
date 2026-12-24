@@ -89,6 +89,8 @@ main:not(.flat)>:is(#scene,#snow){display:none}.flat>#world,.flat .h3,.deep .h2,
 <script>
 /* Names from the link: ?fuer=Anna or ?fuer=Anna,Tom,Lisa. */
 {
+/* Visitor counter: one row per link, such as "/Anna, Tom"; "/" is the link without names */
+window.goatcounter={path:'/'};
 const names=new URLSearchParams(location.search).getAll('fuer').join(',').split(',').map(n=>n.trim().replace(/\s+/g,' ').slice(0,40)).filter(Boolean).slice(0,12);
 if(names.length){
  const $=i=>document.getElementById(i),n=names.length,hi=/^(liebe[rs]?|hallo|hi|hey)\s+/i,bare=names[0].replace(hi,''),group=n>1||/^(familie|fam\.|team|ihr)\s|\s(und|&|\+)\s/i.test(bare);
@@ -96,9 +98,11 @@ if(names.length){
  $('names').textContent=list;$('names').hidden=false;if(list.length>34)$('names').className='long';
  if(!group){$('you').textContent='dir';$('dear').textContent='deinen';$('your').textContent='Dein'}
  document.title='Frohe Weihnachten, '+list.replace(hi,'');
+ goatcounter.path='/'+names.join(', ');
 }
 }
 </script>
+<script data-goatcounter="https://flow80.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 
 <canvas id="world" tabindex="0" role="button" aria-label="Winterlandschaft in 3D mit Rentieren und Weihnachtsbaum. Eingabetaste lässt den Baum funkeln, Pfeiltasten drehen die Szene."></canvas>
 
@@ -145,7 +149,7 @@ if(names.length){
 if(document.getElementById('you').textContent==='dir'){for(const e of document.querySelectorAll('.tip'))e.textContent='Tipp';document.querySelector('.turn').textContent='dreh'}
 import('./music.js?v=7').then(m=>m.startMusic(document.getElementById('music')));
 const main=document.querySelector('main'),flat=async()=>{main.className='flat';(await import('./scene2d.js?v=7')).start2d()};
-try{const {start3d}=await import('./scene3d.js?v=7');const world=start3d(document.getElementById('world'),()=>{for(const i of ['play','end'])document.getElementById(i).hidden=true;flat()});main.className='deep';if(world)(await import('./game.js?v=7')).startGame(world)}
+try{const {start3d}=await import('./scene3d.js?v=7');const world=start3d(document.getElementById('world'),()=>{for(const i of ['play','end'])document.getElementById(i).hidden=true;flat()});main.className='deep';if(world)(await import('./game.js?v=8')).startGame(world)}
 catch(e){console.warn('3D not available, showing the flat scene',e);flat()}
 </script>
 </body>
