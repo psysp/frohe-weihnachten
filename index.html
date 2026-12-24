@@ -87,12 +87,12 @@ main:not(.flat)>:is(#scene,#snow){display:none}.flat>#world,.flat .h3,.deep .h2,
 <p class="sign"><span id="your">Euer</span> Flo</p>
 </header>
 <script>
-/* Names from the link: ?fuer=Anna or ?fuer=Anna,Tom,Lisa. "Liebe" is added unless the link has its own greeting: ?fuer=Lieber Tom */
+/* Names from the link: ?fuer=Anna or ?fuer=Anna,Tom,Lisa. */
 {
 const names=new URLSearchParams(location.search).getAll('fuer').join(',').split(',').map(n=>n.trim().replace(/\s+/g,' ').slice(0,40)).filter(Boolean).slice(0,12);
 if(names.length){
- const $=i=>document.getElementById(i),n=names.length,hi=/^(liebe[rs]?|hallo|hi|hey)\s+/i,own=hi.test(names[0]),bare=names[0].replace(hi,''),group=n>1||/^(familie|fam\.|team|ihr)\s|\s(und|&|\+)\s/i.test(bare);
- const list=(own?'':'Liebe ')+(n>1?names.slice(0,-1).join(', ')+' und '+names[n-1]:names[0]);
+ const $=i=>document.getElementById(i),n=names.length,hi=/^(liebe[rs]?|hallo|hi|hey)\s+/i,bare=names[0].replace(hi,''),group=n>1||/^(familie|fam\.|team|ihr)\s|\s(und|&|\+)\s/i.test(bare);
+ const list=n>1?names.slice(0,-1).join(', ')+' und '+names[n-1]:names[0];
  $('names').textContent=list;$('names').hidden=false;if(list.length>34)$('names').className='long';
  $('you').textContent=!group?'dir':n>2?'euch allen':'euch';$('your').textContent=group?'Euer':'Dein';
  document.title='Frohe Weihnachten, '+list.replace(hi,'');
