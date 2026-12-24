@@ -83,23 +83,26 @@ main:not(.flat)>:is(#scene,#snow){display:none}.flat>#world,.flat .h3,.deep .h2,
 <header>
 <h1>Frohe Weihnachten</h1>
 <p id="names" hidden></p>
-<p>Ich wünsche <span id="you">euch</span> frohe Weihnachten, eine ruhige Zeit und schöne Feiertage mit <span id="dear">euren</span> Liebsten. Und natürlich viel leckeres Essen.</p>
-<p class="sign"><span id="your">Euer</span> Flo</p>
+<p><span id="wish">Ich wünsche</span> <span id="you">euch</span> frohe Weihnachten, eine ruhige Zeit und schöne Feiertage mit <span id="dear">euren</span> Liebsten. Und natürlich viel leckeres Essen.</p>
+<p class="sign"><span id="your">Euer</span> <span id="from">Flo</span></p>
 </header>
 <script>
 /* Names from the link: ?fuer=Anna or ?fuer=Anna,Tom,Lisa. */
 {
 /* Visitor counter: one row per link, such as "/Anna, Tom"; "/" is the link without names */
 window.goatcounter={path:'/'};
-const names=new URLSearchParams(location.search).getAll('fuer').join(',').split(',').map(n=>n.trim().replace(/\s+/g,' ').slice(0,40)).filter(Boolean).slice(0,12);
+const $=i=>document.getElementById(i),read=k=>new URLSearchParams(location.search).getAll(k).join(',').split(',').map(n=>n.trim().replace(/\s+/g,' ').slice(0,40)).filter(Boolean).slice(0,12);
+const join=a=>a.length>1?a.slice(0,-1).join(', ')+' und '+a.at(-1):a[0],names=read('fuer'),from=read('von');
 if(names.length){
- const $=i=>document.getElementById(i),n=names.length,hi=/^(liebe[rs]?|hallo|hi|hey)\s+/i,bare=names[0].replace(hi,''),group=n>1||/^(familie|fam\.|team|ihr)\s|\s(und|&|\+)\s/i.test(bare);
- const list=n>1?names.slice(0,-1).join(', ')+' und '+names[n-1]:names[0];
+ const n=names.length,hi=/^(liebe[rs]?|hallo|hi|hey)\s+/i,bare=names[0].replace(hi,''),group=n>1||/^(familie|fam\.|team|ihr)\s|\s(und|&|\+)\s/i.test(bare);
+ const list=join(names);
  $('names').textContent=list;$('names').hidden=false;if(list.length>34)$('names').className='long';
  if(!group){$('you').textContent='dir';$('dear').textContent='deinen';$('your').textContent='Dein'}
  document.title='Frohe Weihnachten, '+list.replace(hi,'');
  goatcounter.path='/'+names.join(', ');
 }
+/* Senders: ?von=Flo,Anke turns the wishes into "Wir" */
+if(from.length>1){$('wish').textContent='Wir wünschen';$('your').textContent=$('you').textContent==='dir'?'Deine':'Eure';$('from').textContent=join(from);goatcounter.path+=' (von '+join(from)+')'}
 }
 </script>
 <script data-goatcounter="https://flow80.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
